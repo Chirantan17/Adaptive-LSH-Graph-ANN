@@ -2,6 +2,7 @@
 \begin{table}[h]
 \centering
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{l l r r r r r r r}
 \hline
 Dataset & Method & ef & Build (s) & R@10 & QPS (1T) & QPS (16T) & p50 (us) & p99 (us) \\
@@ -31,6 +32,7 @@ gist & hybrid\_v5\_hubs\_m31 & 64 & 819.1 & 0.2250 & 1230.8 & 3338.4 & 786.8 & 1
 gist & hybrid\_v5\_hubs\_m31 & 128 & 819.1 & 0.3124 & 671.4 & 2129.6 & 1433.3 & 3162.5 \\
 gist & hybrid\_v5\_hubs\_m31 & 256 & 819.1 & 0.4073 & 435.8 & 1284.8 & 2317.5 & 3717.4 \\
 \hline
-\end{tabular}
+\end{tabular}%
+}
 \caption{Verified benchmark results across SIFT1M and GIST1M.}
 \end{table}
