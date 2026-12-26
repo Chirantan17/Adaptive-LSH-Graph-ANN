@@ -1,0 +1,11 @@
+﻿cff-version: 1.2.0
+title: "Adaptive-LSH-Graph-ANN: Cache-Aligned Single-Layer Proximity Graphs with Multi-Hub Seeding and RNG Diversity Pruning"
+message: "If you use this software or benchmark traces, please cite it as below."
+type: software
+authors:
+  - family-names: Ghosh
+    given-names: Chirantan
+    affiliation: "BITS Pilani, Hyderabad Campus"
+repository-code: "https://github.com/Chirantan17/Adaptive-LSH-Graph-ANN"
+license: MIT
+date-released: "2026-12-27"
