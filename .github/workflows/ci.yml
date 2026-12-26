@@ -1,0 +1,21 @@
+﻿name: C++20 Build Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ libomp-dev
+      - name: Configure & Build (V1-V5 targets)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target bench_hybrid_v3 bench_hybrid_v3_mt bench_hybrid_v4_mt bench_hybrid_v5_mt -j
