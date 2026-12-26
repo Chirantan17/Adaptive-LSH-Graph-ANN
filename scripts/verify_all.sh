@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 set -euo pipefail
 echo '=== [1/3] Configuring & building C++20 targets ==='
 cmake -S . -B build_wsl -G Ninja -DCMAKE_BUILD_TYPE=Release
