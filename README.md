@@ -22,9 +22,15 @@ High-performance C++20 single-layer proximity graph engine featuring 64-byte cac
 - **HybridV3** (RNG-pruned, M=31): **0.408 s** build, **0.988 R@10** (ef=32) -> **1.000 R@10** (ef=64)
 - **hnswlib** (M=16, efC=200): **0.889 s** build, **0.993 R@10** (ef=32) -> **1.000 R@10** (ef=128)
 
+### GIST1M (1,000,000 x 960D)
+| Engine | Build Time | R@10 (ef=32) | R@10 (ef=64) | R@10 (ef=128) | R@10 (ef=256) | QPS (1T / 16T, ef=32) | p99 (ef=256) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **HybridV5-MT** (64-hub + RNG, M=31, efC=64) | 819.1 s | 0.161 | 0.225 | 0.312 | 0.407 | 1,819 / 5,590 | 3,717.4 us |
+
 ### Plots
 ![SIFT1M Comparison](figures/sift1m_comparison.png)
 ![SIFT1M 1T vs 16T Scaling](figures/sift1m_1t_vs_16t_scaling.png)
+![GIST1M Comparison](figures/gist1m_comparison.png)
 
 ## Build (WSL2 Ubuntu)
 ```bash
@@ -38,3 +44,4 @@ cmake --build build_wsl -j
 - **GIST1M:** `./scripts/run_gist1m.ps1`
 
 See [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and [`results/paper_tables.tex`](results/paper_tables.tex) for full logs and LaTeX tables.
+

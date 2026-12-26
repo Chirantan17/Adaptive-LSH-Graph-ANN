@@ -33,4 +33,12 @@ Each graph node is aligned to a 64-byte cache line boundary (\texttt{FlatNodeV5}
 \caption{SIFT1M ($ef=32$) single-thread vs. 16-thread OpenMP query scaling.}
 \end{figure}
 
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../figures/gist1m_comparison.png}
+\caption{GIST1M (\text{M} \times 960\text{D}$) Recall@10 vs. 1T QPS and p99 latency for HybridV5-MT (=31$, {\text{build}}=64$).}
+\end{figure}
+
 \end{document}
+
