@@ -19,7 +19,7 @@ Approximate Nearest Neighbor (ANN) search at million-vector scale is dominated b
 Each graph node is aligned to a 64-byte cache line boundary (\texttt{FlatNodeV5}, 128 bytes total: degree + 31 neighbor IDs) so adjacency fetches span at most two cache lines. Distance evaluations use AVX2/FMA intrinsics with software prefetching on the next neighbor vector prior to computing L2 squared distance.
 
 \section{Experimental Results}
-\input{../results/paper_tables.tex}
+\resizebox{\textwidth}{!}{\input{../results/paper_tables.tex}}
 
 \begin{figure}[h]
 \centering
@@ -37,7 +37,7 @@ Each graph node is aligned to a 64-byte cache line boundary (\texttt{FlatNodeV5}
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{../figures/gist1m_comparison.png}
-\caption{GIST1M (\text{M} \times 960\text{D}$) Recall@10 vs. 1T QPS and p99 latency for HybridV5-MT (=31$, {\text{build}}=64$).}
+\caption{GIST1M (\text{M} \times 960\text{D}$) Recall@10 vs. 1T QPS and p99 latency for HybridV5-MT ($M=31$, $ef_{\text{build}}=64$).}
 \end{figure}
 
 \end{document}
