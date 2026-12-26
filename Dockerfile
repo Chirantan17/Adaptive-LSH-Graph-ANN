@@ -1,8 +1,9 @@
 ﻿FROM ubuntu:24.04 AS builder
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential cmake ninja-build git libomp-dev \
+    build-essential cmake ninja-build git libomp-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
+RUN mkdir -p third_party && git clone --depth 1 https://github.com/nmslib/hnswlib.git third_party/hnswlib
 COPY CMakeLists.txt ./
 COPY include ./include
 COPY src ./src
