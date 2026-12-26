@@ -1,0 +1,20 @@
+[v5-MT] Loaded sift base=1000000x128, queries=10000, ef_build=200
+[HybridV5-MT] Build time: 331.455 s
+[HybridV5-MT] ef=32 Recall@10=0.639 QPS(1T)=7279.337 QPS(16T)=27113.900 p50=129.486us p99=274.271us
+[HybridV5-MT] ef=64 Recall@10=0.723 QPS(1T)=4947.859 QPS(16T)=15076.133 p50=197.455us p99=390.081us
+[HybridV5-MT] ef=128 Recall@10=0.792 QPS(1T)=2558.848 QPS(16T)=10417.865 p50=368.020us p99=768.441us
+[HybridV5-MT] ef=256 Recall@10=0.846 QPS(1T)=1380.475 QPS(16T)=6943.898 p50=703.320us p99=1376.583us
+[HybridV5-MT] ef=512 Recall@10=0.886 QPS(1T)=751.199 QPS(16T)=4282.695 p50=1291.014us p99=2633.443us
+
+ Performance counter stats for './build_wsl/bench_hybrid_v5_mt data/sift sift results/sift1m_v5_efb200_trace.csv 200':
+
+    14761942457775      cycles:u                                                              
+     2275421446148      instructions:u                                                        
+      158683120441      L1-dcache-load-misses:u                                               
+
+     391.994593542 seconds time elapsed
+
+    5267.424468000 seconds user
+      27.034371000 seconds sys
+
+

@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
     std::ofstream csv(csv_path);
     csv << "dataset,method,ef,threads,build_sec,recall_at_10,qps_1t,qps_mt,p50_us,p99_us\n";
 
-    std::vector<std::size_t> efs = {32, 64, 128, 256};
+    std::vector<std::size_t> efs = {32, 64, 128, 256, 512};
     std::vector<uint32_t> vis_1t(base.n, 0);
     uint32_t gen_1t = 0;
     std::vector<std::pair<float, uint32_t>> res_1t;

@@ -2,7 +2,7 @@
 \begin{table}[h]
 \centering
 \small
-\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{%
 \begin{tabular}{l l r r r r r r r}
 \hline
 Dataset & Method & ef & Build (s) & R@10 & QPS (1T) & QPS (16T) & p50 (us) & p99 (us) \\
@@ -31,6 +31,11 @@ gist & hybrid\_v5\_hubs\_m31 & 32 & 819.1 & 0.1613 & 1819.1 & 5590.3 & 522.8 & 1
 gist & hybrid\_v5\_hubs\_m31 & 64 & 819.1 & 0.2250 & 1230.8 & 3338.4 & 786.8 & 1426.9 \\
 gist & hybrid\_v5\_hubs\_m31 & 128 & 819.1 & 0.3124 & 671.4 & 2129.6 & 1433.3 & 3162.5 \\
 gist & hybrid\_v5\_hubs\_m31 & 256 & 819.1 & 0.4073 & 435.8 & 1284.8 & 2317.5 & 3717.4 \\
+sift & hybrid\_v5\_efb200\_m31 & 32 & 331.5 & 0.6389 & 7279.3 & 27113.9 & 129.5 & 274.3 \\
+sift & hybrid\_v5\_efb200\_m31 & 64 & 331.5 & 0.7232 & 4947.9 & 15076.1 & 197.5 & 390.1 \\
+sift & hybrid\_v5\_efb200\_m31 & 128 & 331.5 & 0.7924 & 2558.8 & 10417.9 & 368.0 & 768.4 \\
+sift & hybrid\_v5\_efb200\_m31 & 256 & 331.5 & 0.8457 & 1380.5 & 6943.9 & 703.3 & 1376.6 \\
+sift & hybrid\_v5\_efb200\_m31 & 512 & 331.5 & 0.8855 & 751.2 & 4282.7 & 1291.0 & 2633.4 \\
 \hline
 \end{tabular}%
 }
