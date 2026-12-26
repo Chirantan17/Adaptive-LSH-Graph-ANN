@@ -1,0 +1,36 @@
+﻿\documentclass[10pt,twocolumn]{article}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{Cache-Aligned Single-Layer Proximity Graphs with Multi-Hub Seeding and RNG Diversity Pruning}
+\author{Chirantan Ghosh \\ BITS Pilani, Hyderabad Campus}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Approximate Nearest Neighbor (ANN) search at million-vector scale is dominated by irregular memory access and index construction latency. We present a C++20 single-layer proximity graph engine utilizing 64-byte cache-line-aligned adjacency records (\texttt{alignas(64)}), explicit software prefetching, AVX2/FMA L2 distance kernels, and OpenMP-parallel NN-Descent and beam-search refinement with Relative Neighborhood Graph (RNG) diversity pruning. Evaluated against \texttt{hnswlib} on INRIA SIFT10K, SIFT1M ($1\text{M} \times 128\text{D}$), and GIST1M ($1\text{M} \times 960\text{D}$), our ablation isolates the exact impact of LSH bucket caps, 2-hop NN-Descent, reverse-edge merging, and RNG pruning on build time, Recall@10, single-/multi-thread QPS, and p99 tail latency.
+\end{abstract}
+
+\section{System Design}
+Each graph node is aligned to a 64-byte cache line boundary (\texttt{FlatNodeV5}, 128 bytes total: degree + 31 neighbor IDs) so adjacency fetches span at most two cache lines. Distance evaluations use AVX2/FMA intrinsics with software prefetching on the next neighbor vector prior to computing L2 squared distance.
+
+\section{Experimental Results}
+\input{../results/paper_tables.tex}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../figures/sift1m_comparison.png}
+\caption{SIFT1M Recall@10 vs. 1T QPS and p99 latency across HybridV1--V5 and \texttt{hnswlib}.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../figures/sift1m_1t_vs_16t_scaling.png}
+\caption{SIFT1M ($ef=32$) single-thread vs. 16-thread OpenMP query scaling.}
+\end{figure}
+
+\end{document}

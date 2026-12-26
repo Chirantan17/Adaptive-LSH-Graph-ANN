@@ -1,6 +1,30 @@
-﻿# Hybrid ANN Engine (C++20 / AVX2 / OpenMP)
+﻿# Adaptive-LSH-Graph-ANN
 
-High-performance single-layer proximity graph engine with cache-line-aligned nodes (`alignas(64)`), AVX2/FMA L2 distance kernels, RNG-style diversity pruning, and OpenMP-parallel construction and query execution.
+[![C++20 Build Check](https://github.com/Chirantan17/Adaptive-LSH-Graph-ANN/actions/workflows/ci.yml/badge.svg)](https://github.com/Chirantan17/Adaptive-LSH-Graph-ANN/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+High-performance C++20 single-layer proximity graph engine featuring 64-byte cache-line-aligned nodes (`alignas(64)`), explicit software prefetching, AVX2/FMA L2 distance kernels, RNG-style diversity pruning, and OpenMP-parallel construction and query execution.
+
+**Hardware:** AMD Ryzen 7 5800H (8C/16T), WSL2 Ubuntu, `g++ 15.2.0`, AVX2/FMA, OpenMP.
+
+## Verified Results
+
+### SIFT1M (1,000,000 x 128D)
+| Engine | Build Time | R@10 (ef=32) | R@10 (ef=64) | R@10 (ef=128) | R@10 (ef=256) | QPS (1T / 16T, ef=32) | p99 (ef=256) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **HybridV1** (LSH-only, M=15) | 7.7 s | 0.052 | 0.069 | 0.088 | 0.112 | 16,578 / — | 678.4 us |
+| **HybridV3-MT** (4-iter NN-Descent, M=31) | 41.6 s | 0.333 | 0.392 | 0.453 | 0.513 | 8,619 / 32,943 | 1,368.4 us |
+| **HybridV4-MT** (2-iter beam, M=31) | 68.3 s | 0.226 | 0.266 | 0.308 | 0.354 | 8,872 / 40,553 | 1,085.2 us |
+| **HybridV5-MT** (64-hub + RNG, M=31) | **384.7 s** | **0.534** | **0.629** | **0.712** | **0.782** | 8,111 / **27,436** | **1,294.6 us** |
+| **hnswlib** (baseline, M=16, efC=200) | 515.0 s | 0.903 | 0.963 | 0.989 | 0.997 | 8,407 / — | 1,574.8 us |
+
+### SIFT10K (`siftsmall`)
+- **HybridV3** (RNG-pruned, M=31): **0.408 s** build, **0.988 R@10** (ef=32) -> **1.000 R@10** (ef=64)
+- **hnswlib** (M=16, efC=200): **0.889 s** build, **0.993 R@10** (ef=32) -> **1.000 R@10** (ef=128)
+
+### Plots
+![SIFT1M Comparison](figures/sift1m_comparison.png)
+![SIFT1M 1T vs 16T Scaling](figures/sift1m_1t_vs_16t_scaling.png)
 
 ## Build (WSL2 Ubuntu)
 ```bash
@@ -9,14 +33,8 @@ cmake --build build_wsl -j
 ```
 
 ## Benchmarks
-- **SIFT10K (`siftsmall`):** `./build_wsl/bench_hybrid_v3 data/siftsmall siftsmall results/siftsmall_v3_trace.csv 4`
-- **SIFT1M (1M x 128D):** `./build_wsl/bench_hybrid_v5_mt data/sift sift results/sift1m_v5_mt_trace.csv 128`
-- **GIST1M (1M x 960D):** `./scripts/run_gist1m.ps1`
+- **SIFT10K:** `./build_wsl/bench_hybrid_v3 data/siftsmall siftsmall results/siftsmall_v3_trace.csv 4`
+- **SIFT1M:** `./build_wsl/bench_hybrid_v5_mt data/sift sift results/sift1m_v5_mt_trace.csv 128`
+- **GIST1M:** `./scripts/run_gist1m.ps1`
 
-## Plotting & LaTeX Export
-```bash
-python scripts/plot_all.py sift1m results/sift1m_baseline_trace.csv results/sift1m_v3_mt_trace.csv results/sift1m_v4_mt_trace.csv results/sift1m_v5_mt_trace.csv
-python scripts/export_latex_tables.py
-```
-
-See `EXPERIMENT_LOG.md` for verified numbers and `results/paper_tables.tex` for auto-generated LaTeX tables.
+See [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and [`results/paper_tables.tex`](results/paper_tables.tex) for full logs and LaTeX tables.
