@@ -40,5 +40,9 @@ Each graph node is aligned to a 64-byte cache line boundary (\texttt{FlatNodeV5}
 \caption{GIST1M ($1\text{M} \times 960\text{D}$) Recall@10 vs. 1T QPS and p99 latency for HybridV5-MT ($M=31$, $ef_{\text{build}}=64$).}
 \end{figure}
 
+
+\paragraph{Hardware Counter Scope (WSL2).}
+End-to-end \texttt{perf stat} counters (index build + multi-$ef$ search) on SIFT1M \texttt{HybridV5-MT} ($M=31$, $ef_{\text{build}}=200$) record $1.476\times 10^{13}$ \texttt{cycles:u}, $2.275\times 10^{12}$ \texttt{instructions:u} ($\text{IPC}\approx 0.154$), and $1.587\times 10^{11}$ \texttt{L1-dcache-load-misses:u} over $391.99\,$s wall time; \texttt{LLC-load-misses:u} is reported as unsupported under WSL2.
+
 \end{document}
 

@@ -7,6 +7,8 @@ csv_files = sys.argv[2:] if len(sys.argv) > 2 else [
     "results/sift1m_baseline_trace.csv",
     "results/sift1m_v3_mt_trace.csv",
     "results/sift1m_v4_mt_trace.csv",
+    "results/sift1m_v5_mt_trace.csv",
+    "results/sift1m_v5_efb200_trace.csv",
 ]
 
 series = defaultdict(list)

@@ -28,3 +28,22 @@
   - `ef=64`: R@10 `0.225`, QPS(1T) `1,230.8`, QPS(16T) `3,338.4`, p50 `786.8 us`, p99 `1,426.9 us`
   - `ef=128`: R@10 `0.312`, QPS(1T) `671.4`, QPS(16T) `2,129.6`, p50 `1,433.3 us`, p99 `3,162.5 us`
   - `ef=256`: R@10 `0.407`, QPS(1T) `435.8`, QPS(16T) `1,284.8`, p50 `2,317.5 us`, p99 `3,717.4 us`
+### WSL2 `perf stat` Capability Note
+- Supported hardware counters in WSL2 Ubuntu: `cycles:u`, `instructions:u`, `L1-dcache-load-misses:u`.
+- Unsupported counter in WSL2: `LLC-load-misses:u` (`<not supported>`).
+- Raw ablation trace saved to `results/sift1m_v5_efb200_perf.log`.
+### SIFT1M `HybridV5-MT` (`ef_build=200`, `M=31`, 64 hubs) + End-to-End `perf stat`
+- Build time: `331.455 s` (vs. `hnswlib` `efC=200`: `515.0 s`)
+- `ef=32`: R@10 `0.639`, QPS(1T) `7,279.3`, QPS(16T) `27,113.9`, p50 `129.5 ?s`, p99 `274.3 ?s`
+- `ef=64`: R@10 `0.723`, QPS(1T) `4,947.9`, QPS(16T) `15,076.1`, p50 `197.5 ?s`, p99 `390.1 ?s`
+- `ef=128`: R@10 `0.792`, QPS(1T) `2,558.8`, QPS(16T) `10,417.9`, p50 `368.0 ?s`, p99 `768.4 ?s`
+- `ef=256`: R@10 `0.846`, QPS(1T) `1,380.5`, QPS(16T) `6,943.9`, p50 `703.3 ?s`, p99 `1,376.6 ?s`
+- `ef=512`: R@10 `0.886`, QPS(1T) `751.2`, QPS(16T) `4,282.7`, p50 `1,291.0 ?s`, p99 `2,633.4 ?s`
+- End-to-end `perf stat` (build + multi-ef search, WSL2): `14,761,942,457,775` `cycles:u`, `2,275,421,446,148` `instructions:u` (IPC ? `0.154`), `158,683,120,441` `L1-dcache-load-misses:u` (`391.99 s` elapsed, `5,267.42 s` user, `27.03 s` sys; `LLC-load-misses:u` unsupported in WSL2).
+### GIST1M `HybridV5-MT` (`ef_build=128`, `M=31`, 64 hubs)
+- Build time: `1,495.849 s`
+- `ef=32`: R@10 `0.2830`, QPS(1T) `2,155.8`, QPS(16T) `6,505.9`, p50 `435.4 ?s`, p99 `883.2 ?s`
+- `ef=64`: R@10 `0.3681`, QPS(1T) `1,421.6`, QPS(16T) `3,669.1`, p50 `702.3 ?s`, p99 `1,136.6 ?s`
+- `ef=128`: R@10 `0.4636`, QPS(1T) `795.6`, QPS(16T) `1,982.8`, p50 `1,266.0 ?s`, p99 `2,091.9 ?s`
+- `ef=256`: R@10 `0.5634`, QPS(1T) `467.6`, QPS(16T) `1,253.9`, p50 `2,181.4 ?s`, p99 `3,021.3 ?s`
+- `ef=512`: R@10 `0.6629`, QPS(1T) `252.2`, QPS(16T) `744.2`, p50 `4,033.7 ?s`, p99 `6,761.0 ?s`

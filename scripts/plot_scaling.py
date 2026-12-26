@@ -6,6 +6,7 @@ files = [
     ("HybridV3-MT", "results/sift1m_v3_mt_trace.csv"),
     ("HybridV4-MT", "results/sift1m_v4_mt_trace.csv"),
     ("HybridV5-MT", "results/sift1m_v5_mt_trace.csv"),
+    ("HybridV5-MT (efb=200)", "results/sift1m_v5_efb200_trace.csv"),
 ]
 
 labels, q1, q16 = [], [], []

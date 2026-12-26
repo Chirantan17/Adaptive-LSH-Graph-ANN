@@ -45,3 +45,14 @@ cmake --build build_wsl -j
 
 See [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and [`results/paper_tables.tex`](results/paper_tables.tex) for full logs and LaTeX tables.
 
+### SIFT1M Apples-to-Apples Ablation (`ef_build=200` vs. `hnswlib` `efC=200`)
+| Engine | Build (s) | R@10 (ef=32) | R@10 (ef=64) | R@10 (ef=128) | R@10 (ef=256) | R@10 (ef=512) | QPS 1T/16T (ef=32) | p99 (ef=256) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **HybridV5-MT** (M=31, 64 hubs, ef_build=200) | **331.5** | 0.639 | 0.723 | 0.792 | 0.846 | 0.886 | 7,279 / **27,114** | **1,376.6 ?s** |
+| hnswlib (M=16, efC=200) | 515.0 | 0.903 | 0.963 | 0.989 | 0.997 | --- | 8,407 / --- | 1,574.8 ?s |
+
+*End-to-end WSL2 `perf stat` (`HybridV5-MT`, build + multi-`ef` search): `14.76T` `cycles:u`, `2.28T` `instructions:u` (~`0.154` IPC), `158.68B` `L1-dcache-load-misses:u` (`391.99 s` elapsed; `LLC-load-misses:u` unsupported in WSL2).*
+### GIST1M Ablation (`ef_build=128`, `M=31`, 64 hubs)
+| Engine | Build (s) | R@10 (ef=32) | R@10 (ef=64) | R@10 (ef=128) | R@10 (ef=256) | R@10 (ef=512) | QPS 1T/16T (ef=32) | p99 (ef=256) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **HybridV5-MT** (ef_build=128) | 1,495.8 | 0.2830 | 0.3681 | 0.4636 | 0.5634 | 0.6629 | 2,156 / 6,506 | 3,021.3 ?s |

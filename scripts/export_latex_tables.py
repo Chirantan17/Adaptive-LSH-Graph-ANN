@@ -13,6 +13,8 @@ files = [
     ("SIFT1M HybridV5-MT", "results/sift1m_v5_mt_trace.csv"),
     ("GIST1M HybridV4-MT", "results/gist1m_v4_mt_trace.csv"),
     ("GIST1M HybridV5-MT", "results/gist1m_v5_mt_trace.csv"),
+    ("SIFT1M HybridV5-MT (ef_build=200)", "results/sift1m_v5_efb200_trace.csv"),
+    ("GIST1M HybridV5-MT (ef_build=128)", "results/gist1m_v5_efb128_trace.csv"),
 ]
 
 os.makedirs("results", exist_ok=True)
