@@ -1,0 +1,184 @@
+﻿#pragma once
+#include "fvecs.hpp"
+#include "lsh_router.hpp"
+#include "simd_dist.hpp"
+#include <algorithm>
+#include <cstdint>
+#include <limits>
+#include <omp.h>
+#include <queue>
+#include <random>
+#include <utility>
+#include <vector>
+
+struct alignas(64) FlatNodeV2 {
+    uint32_t degree = 0;
+    uint32_t neighbors[15]; // 64B exact single cache line
+};
+static_assert(sizeof(FlatNodeV2) == 64, "FlatNodeV2 must fit in one 64B cache line");
+
+class FlatHybridGraphV2 {
+public:
+    static constexpr uint32_t MAX_DEG = 15;
+    std::size_t n_ = 0;
+    std::size_t d_ = 0;
+    std::vector<FlatNodeV2> nodes_;
+    LSHRouter router_;
+
+    // 1. Build MP-LSH router (larger buckets + 16-bit hashes)
+    // 2. Initialize each node with LSH candidates + random neighbors
+    // 3. Run 3 iterations of parallel NN-Descent (2-hop expansion + reverse edges)
+    void build(const MatrixF& base, std::size_t M = 15, std::size_t lsh_k = 14, std::size_t lsh_L = 6, std::size_t nnd_iters = 3) {
+        n_ = base.n;
+        d_ = base.d;
+        M = std::min<std::size_t>(M, MAX_DEG);
+        nodes_.assign(n_, FlatNodeV2{});
+
+        router_.build(base, lsh_k, lsh_L, 42);
+
+        // Initial graph: LSH router entries + deterministic random neighbors
+        #pragma omp parallel
+        {
+            std::vector<uint32_t> entries;
+            entries.reserve(64);
+            std::vector<std::pair<float, uint32_t>> cand;
+            cand.reserve(128);
+
+            #pragma omp for schedule(dynamic, 512)
+            for (std::size_t i = 0; i < n_; ++i) {
+                const float* vi = base.row(i);
+                router_.get_entry_points(vi, 32, 3, entries);
+                cand.clear();
+                for (uint32_t id : entries) {
+                    if (id == i) continue;
+                    cand.emplace_back(l2_sq_avx2(vi, base.row(id), d_), id);
+                }
+                uint32_t seed = static_cast<uint32_t>(i * 2654435761u + 12345u);
+                for (std::size_t s = 0; s < 16; ++s) {
+                    seed = seed * 1664525u + 1013904223u;
+                    uint32_t id = seed % static_cast<uint32_t>(n_);
+                    if (id == i) continue;
+                    cand.emplace_back(l2_sq_avx2(vi, base.row(id), d_), id);
+                }
+                std::sort(cand.begin(), cand.end());
+                auto& node = nodes_[i];
+                node.degree = 0;
+                uint32_t prev = std::numeric_limits<uint32_t>::max();
+                for (const auto& [dist, id] : cand) {
+                    if (id == prev) continue;
+                    prev = id;
+                    node.neighbors[node.degree++] = id;
+                    if (node.degree >= M) break;
+                }
+            }
+        }
+
+        // Parallel 2-hop NN-Descent + reverse edge merge
+        std::vector<FlatNodeV2> next_nodes(n_);
+        std::vector<std::vector<uint32_t>> rev(n_);
+        for (std::size_t iter = 0; iter < nnd_iters; ++iter) {
+            for (auto& r : rev) r.clear();
+            for (std::size_t i = 0; i < n_; ++i) {
+                const auto& node = nodes_[i];
+                for (uint32_t j = 0; j < node.degree; ++j) {
+                    uint32_t nb = node.neighbors[j];
+                    if (rev[nb].size() < 24) rev[nb].push_back(static_cast<uint32_t>(i));
+                }
+            }
+
+            #pragma omp parallel
+            {
+                std::vector<std::pair<float, uint32_t>> cand;
+                cand.reserve(256);
+
+                #pragma omp for schedule(dynamic, 512)
+                for (std::size_t i = 0; i < n_; ++i) {
+                    const float* vi = base.row(i);
+                    const auto& node = nodes_[i];
+                    cand.clear();
+
+                    // Current 1-hop + 2-hop neighbors
+                    for (uint32_t j = 0; j < node.degree; ++j) {
+                        uint32_t nb = node.neighbors[j];
+                        cand.emplace_back(l2_sq_avx2(vi, base.row(nb), d_), nb);
+                        const auto& nb_node = nodes_[nb];
+                        for (uint32_t k = 0; k < std::min<uint32_t>(nb_node.degree, 6); ++k) {
+                            uint32_t nb2 = nb_node.neighbors[k];
+                            if (nb2 == i) continue;
+                            cand.emplace_back(l2_sq_avx2(vi, base.row(nb2), d_), nb2);
+                        }
+                    }
+                    // Reverse edges
+                    for (uint32_t r : rev[i]) {
+                        if (r == i) continue;
+                        cand.emplace_back(l2_sq_avx2(vi, base.row(r), d_), r);
+                    }
+
+                    std::sort(cand.begin(), cand.end());
+                    auto& out = next_nodes[i];
+                    out.degree = 0;
+                    uint32_t prev = std::numeric_limits<uint32_t>::max();
+                    for (const auto& [dist, id] : cand) {
+                        if (id == prev) continue;
+                        prev = id;
+                        out.neighbors[out.degree++] = id;
+                        if (out.degree >= M) break;
+                    }
+                }
+            }
+            nodes_.swap(next_nodes);
+        }
+    }
+
+    void search(const MatrixF& base, const float* q, std::size_t k, std::size_t ef,
+                std::size_t lsh_entries, std::size_t lsh_probes,
+                std::vector<uint32_t>& visited_gen, uint32_t cur_gen,
+                std::vector<std::pair<float, uint32_t>>& results) const {
+        using Pair = std::pair<float, uint32_t>;
+        std::priority_queue<Pair, std::vector<Pair>, std::greater<Pair>> candidates;
+        std::priority_queue<Pair> top_res;
+
+        thread_local std::vector<uint32_t> entries;
+        router_.get_entry_points(q, lsh_entries, lsh_probes, entries);
+        if (entries.empty()) entries.push_back(0);
+
+        for (uint32_t id : entries) {
+            if (visited_gen[id] == cur_gen) continue;
+            visited_gen[id] = cur_gen;
+            float dist = l2_sq_avx2(q, base.row(id), d_);
+            candidates.emplace(dist, id);
+            top_res.emplace(dist, id);
+            if (top_res.size() > ef) top_res.pop();
+        }
+
+        while (!candidates.empty()) {
+            auto [cdist, cid] = candidates.top();
+            candidates.pop();
+            if (top_res.size() >= ef && cdist > top_res.top().first) break;
+
+            const FlatNodeV2& node = nodes_[cid];
+            for (uint32_t j = 0; j < node.degree; ++j) {
+                uint32_t nid = node.neighbors[j];
+                if (visited_gen[nid] == cur_gen) continue;
+                if (j + 1 < node.degree) {
+                    __builtin_prefetch(base.row(node.neighbors[j + 1]), 0, 1);
+                }
+                visited_gen[nid] = cur_gen;
+                float ndist = l2_sq_avx2(q, base.row(nid), d_);
+                if (top_res.size() < ef || ndist < top_res.top().first) {
+                    candidates.emplace(ndist, nid);
+                    top_res.emplace(ndist, nid);
+                    if (top_res.size() > ef) top_res.pop();
+                }
+            }
+        }
+
+        results.clear();
+        while (!top_res.empty()) {
+            results.push_back(top_res.top());
+            top_res.pop();
+        }
+        std::sort(results.begin(), results.end());
+        if (results.size() > k) results.resize(k);
+    }
+};

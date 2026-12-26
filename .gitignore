@@ -1,0 +1,8 @@
+﻿build_wsl/
+data/
+*.tar.gz
+*.fvecs
+*.ivecs
+*.bvecs
+.venv/
+__pycache__/

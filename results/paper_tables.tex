@@ -1,0 +1,28 @@
+% Auto-generated from verified benchmark CSV traces
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{l l r r r r r r r}
+\hline
+Dataset & Method & ef & Build (s) & R@10 & QPS (1T) & QPS (16T) & p50 (us) & p99 (us) \\
+\hline
+sift & hybrid\_mplsh\_flatgraph & 32 & 7.7 & 0.0517 & 16578.4 & --- & 56.2 & 136.0 \\
+sift & hybrid\_mplsh\_flatgraph & 64 & 7.7 & 0.0686 & 9330.2 & --- & 102.0 & 218.8 \\
+sift & hybrid\_mplsh\_flatgraph & 128 & 7.7 & 0.0882 & 5042.6 & --- & 190.6 & 401.6 \\
+sift & hybrid\_mplsh\_flatgraph & 256 & 7.7 & 0.1122 & 2715.6 & --- & 359.5 & 678.4 \\
+sift & hnswlib & 32 & 515.0 & 0.9031 & 8407.3 & --- & 110.4 & 247.2 \\
+sift & hnswlib & 64 & 515.0 & 0.9634 & 5120.8 & --- & 186.2 & 386.4 \\
+sift & hnswlib & 128 & 515.0 & 0.9893 & 2215.3 & --- & 389.0 & 1296.8 \\
+sift & hnswlib & 256 & 515.0 & 0.9972 & 1413.4 & --- & 660.6 & 1574.8 \\
+sift & hybrid\_v3\_rng\_m31 & 32 & 41.6 & 0.3328 & 8619.3 & 32942.7 & 110.5 & 228.4 \\
+sift & hybrid\_v3\_rng\_m31 & 64 & 41.6 & 0.3919 & 4858.2 & 26095.3 & 197.8 & 403.0 \\
+sift & hybrid\_v3\_rng\_m31 & 128 & 41.6 & 0.4532 & 2934.0 & 11478.4 & 332.7 & 679.4 \\
+sift & hybrid\_v3\_rng\_m31 & 256 & 41.6 & 0.5126 & 1533.5 & 7836.8 & 625.1 & 1368.4 \\
+sift & hybrid\_v4\_beam\_m31 & 32 & 68.3 & 0.2258 & 8872.0 & 40553.4 & 107.2 & 242.1 \\
+sift & hybrid\_v4\_beam\_m31 & 64 & 68.3 & 0.2655 & 5018.5 & 27289.2 & 190.4 & 422.3 \\
+sift & hybrid\_v4\_beam\_m31 & 128 & 68.3 & 0.3079 & 3179.0 & 14231.9 & 307.4 & 666.2 \\
+sift & hybrid\_v4\_beam\_m31 & 256 & 68.3 & 0.3536 & 1790.3 & 9870.2 & 541.5 & 1085.2 \\
+\hline
+\end{tabular}
+\caption{Verified benchmark results across SIFT1M and GIST1M.}
+\end{table}

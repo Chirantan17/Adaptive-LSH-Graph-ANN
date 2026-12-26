@@ -1,0 +1,5 @@
+dataset,method,ef,build_sec,recall_at_10,qps,p50_us,p99_us
+siftsmall,hybrid_v3_rng_m31,32,0.434073,0.988,16479.1,54.614,223.895
+siftsmall,hybrid_v3_rng_m31,64,0.434073,1,5961.62,118.605,528.966
+siftsmall,hybrid_v3_rng_m31,128,0.434073,1,7147.14,130.899,332.733
+siftsmall,hybrid_v3_rng_m31,256,0.434073,1,3630.6,260.085,503.668

@@ -1,0 +1,9 @@
+dataset,method,ef,build_sec,recall_at_10,qps,p50_us,p99_us
+sift,hybrid_mplsh_flatgraph,32,7.66751,0.0517,16578.4,56.227,136.049
+sift,hybrid_mplsh_flatgraph,64,7.66751,0.06861,9330.21,102.044,218.807
+sift,hybrid_mplsh_flatgraph,128,7.66751,0.08825,5042.59,190.593,401.644
+sift,hybrid_mplsh_flatgraph,256,7.66751,0.11218,2715.63,359.484,678.35
+sift,hnswlib,32,515.026,0.90312,8407.32,110.44,247.175
+sift,hnswlib,64,515.026,0.96335,5120.84,186.234,386.365
+sift,hnswlib,128,515.026,0.98935,2215.29,389.049,1296.84
+sift,hnswlib,256,515.026,0.99723,1413.37,660.596,1574.79
